@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scrapbook Book App</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap');
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #111;
+    font-family: 'Playfair Display', serif;
+    overflow: hidden;
+}
+
+/* BOOK */
+.book {
+    width: 700px;
+    height: 450px;
+    position: relative;
+    perspective: 2000px;
+}
+
+/* COVER */
+.cover {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #0b2e1a; /* dark forest green */
+    color: #d4af37;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    cursor: pointer;
+    transform-origin: left;
+    transition: transform 1.2s ease;
+    z-index: 10;
+    border-radius: 10px;
+}
+
+.cover.open {
+    transform: rotateY(-160deg);
+}
+
+/* PASSWORD SCREEN */
+.password-screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #0f3a22;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 9;
+}
+
+.password-screen input {
+    padding: 10px;
+    font-size: 18px;
+    border: none;
+    outline: none;
+    border-radius: 5px;
+}
+
+.password-screen button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: gold;
+    border: none;
+    cursor: pointer;
+}
+
+/* PAGES AREA */
+.pages {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+}
+
+/* LEFT STACK (read pages) */
+.left-stack {
+    width: 50%;
+    background: #123b24;
+    padding: 10px;
+    overflow: hidden;
+}
+
+/* RIGHT STACK (unread pages) */
+.right-stack {
+    width: 50%;
+    background: #14502f;
+    padding: 10px;
+    overflow: hidden;
+}
+
+/* PAGE */
+.page {
+    width: 90%;
+    height: 80px;
+    margin: 10px auto;
+    background: #f3e7d3;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.8s, opacity 0.8s;
+    position: relative;
+}
+
+/* FLIP ANIMATION */
+.page.flipped {
+    transform: rotateY(-180deg);
+    opacity: 0.4;
+}
+
+/* POLAROID STYLE */
+.polaroid {
+    width: 80%;
+    height: 60%;
+    background: white;
+    border: 10px solid white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* SPARKLES */
+.sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: gold;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: float 1s ease-out forwards;
+}
+
+@keyframes float {
+    from {
+        transform: translate(0,0) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translate(var(--x), var(--y)) scale(0);
+        opacity: 0;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="book">
+
+    <!-- COVER -->
+    <div class="cover" id="cover">
+        My Scrapbook
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="password-screen" id="passwordScreen">
+        <h2 style="color:gold;">Enter Password</h2>
+        <input type="password" id="passwordInput">
+        <button onclick="checkPassword()">Unlock</button>
+    </div>
+
+    <!-- PAGES -->
+    <div class="pages hidden" id="pages">
+
+        <div class="left-stack" id="leftStack">
+            <h3 style="color:white;">Read Pages</h3>
+        </div>
+
+        <div class="right-stack" id="rightStack">
+            <h3 style="color:white;">Pages</h3>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const cover = document.getElementById("cover");
+const passwordScreen = document.getElementById("passwordScreen");
+const pages = document.getElementById("pages");
+const rightStack = document.getElementById("rightStack");
+const leftStack = document.getElementById("leftStack");
+
+let pageCount = 15;
+let currentPage = 1;
+
+/* CREATE PAGES */
+for (let i = 1; i <= pageCount; i++) {
+    let page = document.createElement("div");
+    page.className = "page";
+    page.innerHTML = `<div class="polaroid">Memory ${i}</div>`;
+    page.dataset.index = i;
+
+    page.onclick = (e) => flipPage(page);
+
+    rightStack.appendChild(page);
+}
+
+/* OPEN COVER */
+cover.onclick = () => {
+    cover.classList.add("open");
+    setTimeout(() => {
+        passwordScreen.style.display = "flex";
+    }, 800);
+};
+
+/* PASSWORD CHECK */
+function checkPassword() {
+    let input = document.getElementById("passwordInput").value;
+    if (input === "JoashManicum") {
+        passwordScreen.style.display = "none";
+        pages.classList.remove("hidden");
+    } else {
+        alert("Wrong password");
+    }
+}
+
+/* FLIP PAGE */
+function flipPage(page) {
+    if (page.classList.contains("flipped")) return;
+
+    createSparkles(event);
+
+    page.classList.add("flipped");
+
+    setTimeout(() => {
+        leftStack.appendChild(page);
+    }, 400);
+
+    currentPage++;
+
+    if (currentPage > pageCount) {
+        setTimeout(closeBook, 800);
+    }
+}
+
+/* CLOSE BOOK AFTER LAST PAGE */
+function closeBook() {
+    alert("All memories read 💚");
+    cover.classList.remove("open");
+}
+
+/* SPARKLES */
+function createSparkles(e) {
+    for (let i = 0; i < 12; i++) {
+        let s = document.createElement("div");
+        s.className = "sparkle";
+
+        let x = (Math.random() - 0.5) * 200 + "px";
+        let y = (Math.random() - 0.5) * 200 + "px";
+
+        s.style.left = e.clientX + "px";
+        s.style.top = e.clientY + "px";
+        s.style.setProperty("--x", x);
+        s.style.setProperty("--y", y);
+
+        document.body.appendChild(s);
+
+        setTimeout(() => s.remove(), 1000);
+    }
+}
+</script>
+
+</body>
+</html>
